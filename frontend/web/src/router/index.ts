@@ -37,6 +37,18 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/city/CityListView.vue'),
         meta: { title: '城市' },
       },
+      {
+        path: 'refunds',
+        name: 'RefundList',
+        component: () => import('@/views/refund/RefundRouteView.vue'),
+        meta: { title: '退款' },
+      },
+      {
+        path: 'refunds/:id',
+        name: 'RefundDetail',
+        component: () => import('@/views/refund/RefundRouteView.vue'),
+        meta: { title: '退款单详情' },
+      },
     ],
   },
 

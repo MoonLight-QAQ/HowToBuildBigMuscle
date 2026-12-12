@@ -23,7 +23,7 @@ import { useRefundList } from './use-refund-list'
 const props = withDefaults(defineProps<{ initialStatus?: RefundStatus; timezone?: string }>(), {
   timezone: 'UTC',
 })
-const emit = defineEmits<{ openRefund: [id: string] }>()
+const emit = defineEmits<{ openRefund: [id: string]; statusChange: [status: RefundStatus | ''] }>()
 /** 读取宿主待审入口筛选；不访问路由或登录。 / Read the host entry filter without accessing routing or authentication. */
 function getInitialStatus(): RefundStatus | undefined {
   return props.initialStatus
@@ -45,6 +45,7 @@ const {
 } = useRefundList(getInitialStatus)
 /** 将选择交给数据层，重置分页并返回加载结果。 / Apply the selected filter through the data layer and reset pagination. */
 function applyFilter(): Promise<boolean> {
+  emit('statusChange', status.value)
   return filter(status.value)
 }
 /** 请求宿主打开退款详情；列表不提交审核。 / Ask the host to open refund detail without submitting a list review. */

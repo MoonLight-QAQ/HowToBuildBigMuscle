@@ -31,7 +31,8 @@ export function useRefundList(
   }
   /** 宿主切换待审入口时重置本页筛选和分页。 / Reset page filters when the host changes its entry status. */
   function updateHostStatus(value: RefundStatus | undefined): void {
-    void filter(value ?? '')
+    const nextStatus = value ?? ''
+    if (nextStatus !== status.value) void filter(nextStatus)
   }
   watch(hostStatus, updateHostStatus)
   return { ...table, status, errorMessage, filter }

@@ -15,9 +15,10 @@ import { canReviewRefund, refundProviderProgress, refundReviewHint } from './ref
 import { useRefundDetail } from './use-refund-detail'
 import RefundItemsTable from './components/RefundItemsTable.vue'
 
-const props = withDefaults(defineProps<{ refundId: string; timezone?: string }>(), {
-  timezone: 'UTC',
-})
+const props = withDefaults(
+  defineProps<{ refundId: string; timezone?: string; orderLinkAvailable?: boolean }>(),
+  { timezone: 'UTC', orderLinkAvailable: true },
+)
 const emit = defineEmits<{ back: []; openOrder: [id: string] }>()
 /** 读取宿主退款ID，供数据层响应切单；无副作用。 / Read the host refund ID for reactive data loading without effects. */
 function getRefundId(): string {
@@ -92,11 +93,17 @@ function openOrder(id: string): void {
           </div></template
         >
         <ElDescriptions :column="2" border>
-          <ElDescriptionsItem label="关联订单"
-            ><ElButton link type="primary" @click="openOrder(refund.orderId)">{{
-              refund.orderNo
-            }}</ElButton></ElDescriptionsItem
-          >
+          <ElDescriptionsItem label="关联订单">
+            <ElButton
+              v-if="orderLinkAvailable"
+              link
+              type="primary"
+              @click="openOrder(refund.orderId)"
+            >
+              {{ refund.orderNo }}
+            </ElButton>
+            <span v-else>{{ refund.orderNo }}</span>
+          </ElDescriptionsItem>
           <ElDescriptionsItem label="申请用户">{{ refund.user.nickname }}</ElDescriptionsItem>
           <ElDescriptionsItem label="退款原因">{{
             REFUND_REASON[refund.reason]
