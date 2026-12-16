@@ -13,7 +13,7 @@ import { useMallCategoryDelete } from './composables/useMallCategoryDelete'
 import { useMallCategoryForm } from './composables/useMallCategoryForm'
 import { useMallCategoryList } from './composables/useMallCategoryList'
 
-const { categories, loading, errorMessage, empty, load } = useMallCategoryList()
+const { categories, loading, loaded, errorMessage, empty, load } = useMallCategoryList()
 const {
   visible,
   form,
@@ -39,7 +39,9 @@ onMounted(load)
           用户在小程序里只能选这些类目，不能自己输入。类目只能添加和删除；还有已上架商品的类目不能删除。
         </p>
       </div>
-      <el-button type="primary" @click="openCreate(categories)">添加类目</el-button>
+      <el-button type="primary" :disabled="!loaded" @click="openCreate(categories)"
+        >添加类目</el-button
+      >
     </div>
 
     <MallCategoryTable

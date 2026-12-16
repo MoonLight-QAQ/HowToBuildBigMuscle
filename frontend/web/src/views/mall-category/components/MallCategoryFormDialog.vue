@@ -95,13 +95,7 @@ async function onSubmit(): Promise<void> {
       </el-form-item>
 
       <el-form-item label="排序" prop="sort" required>
-        <el-input-number
-          v-model="form.sort"
-          :min="0"
-          :step="1"
-          :precision="0"
-          :value-on-clear="null"
-        />
+        <el-input-number v-model="form.sort" :step="1" :precision="0" :value-on-clear="null" />
         <div class="mall-category-form__hint">数字越小越靠前。类目添加后不能修改，只能删除。</div>
       </el-form-item>
     </el-form>

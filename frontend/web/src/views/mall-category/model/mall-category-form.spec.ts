@@ -1,6 +1,6 @@
 /**
  * mall-category-form.ts 的单元测试。每个导出的函数都有测试，重点是：
- * - 只有空格的名称视为未填；排序为负数、小数时不通过
+ * - 只有空格的名称视为未填；排序为小数时不通过，负数可以通过（契约不限下限）
  * - inUseCount 为 0、1、多个时的删除判断和文案
  * - 删除失败时各错误码的文案，以及是否重新加载
  */
@@ -131,7 +131,7 @@ describe('checkMallCategorySort', () => {
     [null, '请填写排序'],
     [undefined, '请填写排序'],
     ['', '请填写排序'],
-    [-1, '排序不能小于 0'],
+    [-1, null],
     [1.5, '排序必须是整数'],
     [-0.5, '排序必须是整数'],
     ['1', '排序必须是整数'],
@@ -171,10 +171,10 @@ describe('createMallCategoryFormRules', () => {
     expect(runRule(rules.nameEn, 'a'.repeat(41))).toBe('英文名不能超过 40 个字符')
   })
 
-  it('排序必填，须为不小于 0 的整数', () => {
+  it('排序必填，须为整数，可以为负数', () => {
     const rules = createMallCategoryFormRules()
     expect(runRule(rules.sort, null)).toBe('请填写排序')
-    expect(runRule(rules.sort, -1)).toBe('排序不能小于 0')
+    expect(runRule(rules.sort, -1)).toBeNull()
     expect(runRule(rules.sort, 0)).toBeNull()
   })
 

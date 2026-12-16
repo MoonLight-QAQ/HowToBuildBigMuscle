@@ -60,10 +60,10 @@ function deleteButtons(wrapper: VueWrapper) {
 }
 
 describe('显示', () => {
-  it('显示中英文名、排序和在用商品数，没有编辑按钮', async () => {
+  it('显示中英文名、排序和已上架商品数，没有编辑按钮', async () => {
     const wrapper = await mountTable()
     const text = wrapper.text()
-    expect(text).toContain('在用商品数')
+    expect(text).toContain('已上架商品数')
     expect(text).toContain('生鲜')
     expect(text).toContain('Household')
     expect(text).not.toContain('编辑')

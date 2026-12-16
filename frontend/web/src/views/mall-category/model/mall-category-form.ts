@@ -74,14 +74,12 @@ export function checkMallCategoryName(
 }
 
 /**
- * 检查排序。必填，必须是不小于 0 的整数。
- * 契约只要求整数；不小于 0 是前端的要求，服务器不校验下限。
+ * 检查排序。必填，必须是整数；与契约一致，不限制下限（可以为负数）。
  * 参数：输入值。返回：错误提示；没有错误时为 null。
  */
 export function checkMallCategorySort(value: unknown): string | null {
   if (value === null || value === undefined || value === '') return '请填写排序'
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) return '排序必须是整数'
-  return value < 0 ? '排序不能小于 0' : null
+  return typeof value === 'number' && Number.isSafeInteger(value) ? null : '排序必须是整数'
 }
 
 /** 表单中可能出现校验错误的字段。 */

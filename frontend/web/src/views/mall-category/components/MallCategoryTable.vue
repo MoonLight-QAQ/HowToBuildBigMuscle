@@ -51,7 +51,7 @@ const emit = defineEmits<{
       <el-table-column prop="sort" label="排序" width="80" />
       <el-table-column prop="nameZh" label="中文名" min-width="140" />
       <el-table-column prop="nameEn" label="英文名" min-width="160" />
-      <el-table-column prop="inUseCount" label="在用商品数" width="120" />
+      <el-table-column prop="inUseCount" label="已上架商品数" width="120" />
       <el-table-column label="操作" width="120" fixed="right">
         <template #default="{ row }: { row: MallCategory }">
           <el-tooltip v-if="!canDelete(row)" :content="deleteBlockedReason(row) ?? ''">
