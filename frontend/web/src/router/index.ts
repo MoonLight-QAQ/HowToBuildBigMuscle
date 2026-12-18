@@ -30,6 +30,13 @@ export const routes: RouteRecordRaw[] = [
       // 各模块在这里添加自己的路由，path 不以 / 开头，例如：
       // { path: 'cities', name: 'CityList', component: () => import('@/views/city/CityListView.vue'), meta: { title: '城市' } }
 
+      {
+        path: '',
+        name: 'Dashboard',
+        component: () => import('@/views/dashboard/DashboardRouteView.vue'),
+        meta: { title: '概览' },
+      },
+
       // 城市（W-02）
       {
         path: 'cities',
