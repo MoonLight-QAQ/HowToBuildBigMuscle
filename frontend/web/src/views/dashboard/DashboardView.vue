@@ -9,6 +9,13 @@ import {
 import { formatMoney } from '@/utils/money'
 import { useDashboard } from './use-dashboard'
 
+const props = withDefaults(
+  defineProps<{
+    availableTasks?: readonly DashboardCountKey[]
+    deliveryLinkAvailable?: boolean
+  }>(),
+  { deliveryLinkAvailable: true },
+)
 const emit = defineEmits<{
   openOrders: [status: 'pending' | 'delivering']
   openRefunds: [status: 'open']
@@ -16,11 +23,17 @@ const emit = defineEmits<{
   openDelivery: []
 }>()
 const { summary, loading, errorMessage, localCities, postCities, load } = useDashboard()
+
+/** 宿主可限制待办入口；独立预览默认允许全部事件。 / Let the host limit task navigation while standalone previews emit every action. */
+function canOpenTask(key: DashboardCountKey): boolean {
+  return props.availableTasks?.includes(key) ?? true
+}
+
 /** 将已加载待办入口交给宿主并保留状态筛选；无请求或状态写入。
  * / Send a loaded task entry to its host with its filter, without requests or business writes.
  */
 function openTask(key: DashboardCountKey): void {
-  if (!summary.value || loading.value) return
+  if (!summary.value || loading.value || !canOpenTask(key)) return
   switch (key) {
     case 'pendingOrderCount':
       emit('openOrders', 'pending')
@@ -40,7 +53,7 @@ function openTask(key: DashboardCountKey): void {
  * / Ask the host to open delivery settings only after loading, without changing configuration here.
  */
 function openDelivery(): void {
-  if (summary.value && !loading.value) emit('openDelivery')
+  if (summary.value && !loading.value && props.deliveryLinkAvailable) emit('openDelivery')
 }
 onMounted(load)
 </script>
@@ -69,19 +82,20 @@ onMounted(load)
           :key="task.key"
           type="button"
           class="task"
-          :aria-label="`${task.label} ${summary[task.key]}，查看${task.label}`"
+          :disabled="!canOpenTask(task.key)"
+          :aria-label="`${task.label} ${summary[task.key]}${canOpenTask(task.key) ? `，查看${task.label}` : ''}`"
           @click="openTask(task.key)"
         >
           <strong>{{ summary[task.key] }}</strong
           ><span>{{ task.label }}</span
-          ><small>{{ task.hint }}</small>
+          ><small v-if="canOpenTask(task.key)">{{ task.hint }}</small>
         </button>
       </section>
       <ElCard shadow="never" class="delivery">
         <template #header
           ><div class="page-heading">
             <h2>配送概况</h2>
-            <ElButton @click="openDelivery">去改配送</ElButton>
+            <ElButton v-if="deliveryLinkAvailable" @click="openDelivery">去改配送</ElButton>
           </div></template
         >
         <ElEmpty v-if="summary.cities.length === 0" description="暂无城市配送概况" />
@@ -166,7 +180,10 @@ small {
   font-size: $font-size-title;
   color: $color-primary;
 }
-.task:hover {
+.task:disabled {
+  cursor: default;
+}
+.task:enabled:hover {
   border-color: $color-primary;
 }
 .task:focus-visible {
