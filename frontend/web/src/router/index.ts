@@ -45,6 +45,12 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('@/views/mall-category/MallCategoryListView.vue'),
         meta: { title: '商城类目' },
       },
+      {
+        path: 'reports',
+        name: 'ReportList',
+        component: () => import('@/views/report/ReportRouteView.vue'),
+        meta: { title: '举报' },
+      },
     ],
   },
 
