@@ -2,7 +2,9 @@ import { http, HttpResponse, type HttpHandler } from 'msw/http'
 import type { components } from '@/api/generated/admin'
 import { ERROR_CODE } from '@/constants/error-code'
 import { createDashboardData } from '../data/dashboard'
+import { cityHandlers } from './city'
 import { createDashboardHandlers, type DashboardMockRole } from './dashboard'
+import { mallCategoryHandlers } from './mall-category'
 
 /**
  * 中文：未注册的管理接口明确失败；无输入，返回契约错误，不记录或回显请求资料。
@@ -56,6 +58,8 @@ function readTemporaryDashboardRole(): DashboardMockRole | null {
 
 export const handlers: HttpHandler[] = [
   ...sessionHandlers,
+  ...cityHandlers,
+  ...mallCategoryHandlers,
   ...createDashboardHandlers(
     createDashboardData(),
     import.meta.env.VITE_API_BASE_URL,
