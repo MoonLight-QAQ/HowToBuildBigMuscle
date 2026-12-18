@@ -33,12 +33,20 @@ import {
 } from './report-presentation'
 import { useReportPage } from './use-report-page'
 
-const props = withDefaults(defineProps<{ initialStatus?: ReportStatus; timezone?: string }>(), {
-  timezone: 'UTC',
-})
-const emit = defineEmits<{ openListing: [id: string] }>()
+const props = withDefaults(
+  defineProps<{
+    initialStatus?: ReportStatus | ''
+    timezone?: string
+    listingLinkAvailable?: boolean
+  }>(),
+  { timezone: 'UTC', listingLinkAvailable: true },
+)
+const emit = defineEmits<{
+  openListing: [id: string]
+  statusChange: [status: ReportStatus | 'all']
+}>()
 /** 读取宿主待处理入口；无请求或副作用。 / Read the host filter without requests or effects. */
-function getInitialStatus(): ReportStatus | undefined {
+function getInitialStatus(): ReportStatus | '' | undefined {
   return props.initialStatus
 }
 const {
@@ -70,8 +78,15 @@ const {
 } = useReportPage(getInitialStatus)
 /** 请求宿主打开帖子；不预读私人联系方式或改变已浏览标记。 / Ask the host to open a listing without prefetching private contacts or changing seen markers. */
 function openListing(): void {
-  if (report.value && !busy.value && !detailLoading.value)
+  if (props.listingLinkAvailable && report.value && !busy.value && !detailLoading.value)
     emit('openListing', report.value.listing.id)
+}
+
+/** 应用列表筛选并通知路由宿主。 / Apply the list filter and notify the routing host. */
+function changeStatus(value: ReportStatus | 'all'): void {
+  if (busy.value) return
+  void filter(value)
+  emit('statusChange', value)
 }
 onMounted(reload)
 </script>
@@ -165,7 +180,9 @@ onMounted(reload)
             <h3>{{ report.listing.title }}</h3>
             <p>{{ REPORT_LISTING_STATUS[report.listing.status] }}</p>
             <p>已有下架原因：{{ report.listing.removeReason ?? '—' }}</p>
-            <ElButton :disabled="busy" @click="openListing">查看关联帖子</ElButton>
+            <ElButton v-if="listingLinkAvailable" :disabled="busy" @click="openListing">
+              查看关联帖子
+            </ElButton>
           </div>
         </div>
         <div v-if="report.comment" class="gap">
@@ -205,7 +222,7 @@ onMounted(reload)
           :model-value="status || 'all'"
           aria-label="举报状态"
           :disabled="loading || busy"
-          @update:model-value="filter"
+          @update:model-value="changeStatus"
           ><ElOption value="all" label="全部状态" /><ElOption
             v-for="(entry, value) in REPORT_STATUS"
             :key="value"

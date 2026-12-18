@@ -41,7 +41,7 @@ async function confirmReport(message: string): Promise<boolean> {
 
 /** 管理本页列表与处理生命周期；返回本地状态和操作，不创建跨页store或路由。 / Manage local list/review state and lifecycles without a global store or router. */
 export function useReportPage(
-  initialStatus?: MaybeRefOrGetter<ReportStatus | undefined>,
+  initialStatus?: MaybeRefOrGetter<ReportStatus | '' | undefined>,
   service: ReportService = reportApi,
   confirmation: ReportConfirmation = { confirm: confirmReport },
 ) {
@@ -271,13 +271,15 @@ export function useReportPage(
     return handle('takedown')
   }
   /** 读取宿主状态，无副作用。 / Read the host status without effects. */
-  function hostStatus(): ReportStatus | undefined {
+  function hostStatus(): ReportStatus | '' | undefined {
     return toValue(initialStatus)
   }
   /** 宿主入口变化废弃旧上下文，即使已有确认也不沿用。 / Invalidate the old context on a host filter change, including pending confirmation. */
-  function updateHost(value: ReportStatus | undefined): void {
+  function updateHost(value: ReportStatus | '' | undefined): void {
+    const nextStatus = value ?? 'open'
+    if (status.value === nextStatus) return
     clearSelection()
-    status.value = value ?? 'open'
+    status.value = nextStatus
     accessError.value = null
     void table.reload(true)
   }
